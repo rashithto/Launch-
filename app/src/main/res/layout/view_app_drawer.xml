@@ -12,8 +12,41 @@
         android:paddingEnd="20dp">
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:layout_marginBottom="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.1"
+                    android:text="@string/drawer_heading"
+                    android:textColor="@color/primary_text"
+                    android:textSize="19sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:letterSpacing="0.03"
+                    android:text="@string/drawer_subtitle"
+                    android:textColor="@color/secondary_text"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_dot" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
             android:background="@drawable/bg_pill"
             android:gravity="center_vertical"
             android:orientation="horizontal">
@@ -27,9 +60,11 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:paddingStart="16dp"
+                android:paddingEnd="8dp"
                 android:singleLine="true"
                 android:textColor="@color/primary_text"
-                android:textColorHint="@color/secondary_text" />
+                android:textColorHint="@color/secondary_text"
+                android:textSize="15sp" />
             <TextView
                 android:id="@+id/drawer_count"
                 android:layout_width="wrap_content"
@@ -58,7 +93,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="14dp">
+            android:layout_marginTop="10dp">
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/drawer_list"
                 android:layout_width="match_parent"

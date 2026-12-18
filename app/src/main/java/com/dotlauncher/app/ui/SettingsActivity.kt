@@ -34,8 +34,10 @@ import com.dotlauncher.app.service.DotAccessibilityService
 import com.dotlauncher.app.util.BiometricVaultHelper
 import com.dotlauncher.app.util.TypefaceHelper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var prefs: LauncherPrefs
@@ -82,9 +84,13 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun buildSettings() {
         content.removeAllViews()
-        content.addView(text("Launcher Settings", 28, true).apply {
+        content.addView(text("DOT / CONTROL", 24, true).apply {
+            typeface = TypefaceHelper.dot(this@SettingsActivity)
+            letterSpacing = 0.06f
+            setPadding(0, 0, 0, dp(4))
+        })
+        content.addView(text("A considered home, arranged your way.", 14, false).apply {
             setPadding(0, 0, 0, dp(18))
-            setOnClickListener { finish() }
         })
 
         section("Default Launcher")
@@ -102,6 +108,8 @@ class SettingsActivity : AppCompatActivity() {
         val widgetHeight = SeekBar(this).apply {
             max = 260
             progress = prefs.widgetViewportHeightDp - 140
+            progressTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.accent))
+            thumbTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.primary_text))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) prefs.widgetViewportHeightDp = 140 + progress
@@ -118,6 +126,8 @@ class SettingsActivity : AppCompatActivity() {
         val iconSize = SeekBar(this).apply {
             max = 36
             progress = prefs.iconSizeDp - 40
+            progressTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.accent))
+            thumbTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.primary_text))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) prefs.iconSizeDp = 40 + progress
@@ -134,6 +144,8 @@ class SettingsActivity : AppCompatActivity() {
         val seek = SeekBar(this).apply {
             max = 80
             progress = ((prefs.contrast - 0.8f) * 100).toInt().coerceIn(0, max)
+            progressTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.accent))
+            thumbTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.primary_text))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) prefs.contrast = 0.8f + progress / 100f
@@ -175,7 +187,22 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun section(title: String) {
-        content.addView(text(title, 18, true).apply { setPadding(0, dp(18), 0, dp(8)) })
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, dp(24), 0, dp(10))
+        }
+        heading.addView(View(this).apply {
+            setBackgroundResource(R.drawable.bg_dot)
+        }, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(10) })
+        heading.addView(text(title.uppercase(Locale.getDefault()), 12, true).apply {
+            typeface = TypefaceHelper.dot(this@SettingsActivity)
+            letterSpacing = 0.08f
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        heading.addView(View(this).apply {
+            setBackgroundColor(getColor(R.color.border))
+        }, LinearLayout.LayoutParams(dp(46), dp(1)))
+        content.addView(heading)
     }
 
     private fun info(value: String): View = text(value, 14, false).apply {
@@ -191,9 +218,17 @@ class SettingsActivity : AppCompatActivity() {
         }
 
     private fun button(label: String, callback: () -> Unit): Button =
-        Button(this).apply {
+        MaterialButton(this).apply {
             text = label
             isAllCaps = false
+            setTextColor(getColor(R.color.primary_text))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.surface))
+            strokeColor = android.content.res.ColorStateList.valueOf(getColor(R.color.border))
+            strokeWidth = dp(1)
+            cornerRadius = dp(18)
+            insetTop = 0
+            insetBottom = 0
+            minHeight = dp(48)
             setOnClickListener { callback() }
         }
 
@@ -207,20 +242,28 @@ class SettingsActivity : AppCompatActivity() {
         }
 
     private fun stepper(label: String, value: Int, min: Int, max: Int, callback: (Int) -> Unit): View {
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(2), dp(4), dp(2))
+        }
         row.addView(text(label, 14, false), LinearLayout.LayoutParams(0, dp(48), 1f))
-        val valueView = text(value.toString(), 16, true).apply { gravity = android.view.Gravity.CENTER; minWidth = dp(32) }
+        val valueView = text(value.toString(), 15, true).apply {
+            gravity = android.view.Gravity.CENTER
+            minWidth = dp(36)
+            typeface = TypefaceHelper.dot(this@SettingsActivity)
+        }
         row.addView(button("−") {
             val next = (valueView.text.toString().toInt() - 1).coerceAtLeast(min)
             valueView.text = next.toString()
             callback(next)
-        }.apply { minWidth = dp(44) })
+        }.apply { minWidth = dp(44); textSize = 18f })
         row.addView(valueView)
         row.addView(button("+") {
             val next = (valueView.text.toString().toInt() + 1).coerceAtMost(max)
             valueView.text = next.toString()
             callback(next)
-        }.apply { minWidth = dp(44) })
+        }.apply { minWidth = dp(44); textSize = 18f })
         return row
     }
 
