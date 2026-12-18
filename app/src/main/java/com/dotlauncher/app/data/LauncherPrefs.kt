@@ -23,6 +23,9 @@ class LauncherPrefs(context: Context) {
     var widgetViewportHeightDp: Int
         get() = prefs.getInt("widget_viewport_height_dp", 180)
         set(value) = prefs.edit().putInt("widget_viewport_height_dp", value.coerceIn(140, 400)).apply()
+    var iconSizeDp: Int
+        get() = prefs.getInt("icon_size_dp", 52)
+        set(value) = prefs.edit().putInt("icon_size_dp", value.coerceIn(40, 76)).apply()
     var showHomeLabels: Boolean
         get() = prefs.getBoolean("home_labels", true)
         set(value) = prefs.edit().putBoolean("home_labels", value).apply()
@@ -123,6 +126,7 @@ class LauncherPrefs(context: Context) {
         json.put("settings", JSONObject()
             .put("columns", columns).put("rows", rows).put("dockSlots", dockSlots)
             .put("widgetViewportHeightDp", widgetViewportHeightDp)
+            .put("iconSizeDp", iconSizeDp)
             .put("homeLabels", showHomeLabels).put("drawerLabels", showDrawerLabels)
             .put("monochrome", monochrome).put("contrast", contrast)
             .put("autoKeyboard", autoKeyboard).put("swipeNotifications", swipeDownNotifications)
@@ -141,6 +145,7 @@ class LauncherPrefs(context: Context) {
         rows = settings.optInt("rows", rows)
         dockSlots = settings.optInt("dockSlots", dockSlots)
         widgetViewportHeightDp = settings.optInt("widgetViewportHeightDp", widgetViewportHeightDp)
+        iconSizeDp = settings.optInt("iconSizeDp", iconSizeDp)
         showHomeLabels = settings.optBoolean("homeLabels", showHomeLabels)
         showDrawerLabels = settings.optBoolean("drawerLabels", showDrawerLabels)
         monochrome = settings.optBoolean("monochrome", monochrome)

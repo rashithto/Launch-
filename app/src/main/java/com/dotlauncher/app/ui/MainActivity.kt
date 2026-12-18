@@ -145,6 +145,7 @@ class MainActivity : AppCompatActivity() {
         drawerVault = findViewById(R.id.drawer_vault)
         widgetHost = LauncherAppWidgetHost(this, WIDGET_HOST_ID)
         widgetManager = getSystemService(AppWidgetManager::class.java)
+        pendingWidgetId = savedInstanceState?.getInt(STATE_PENDING_WIDGET_ID, -1) ?: -1
         setupInsets()
         setupGlance()
         setupAdapters()
@@ -211,6 +212,11 @@ class MainActivity : AppCompatActivity() {
         runCatching { unregisterReceiver(batteryReceiver) }
         runCatching { unregisterReceiver(clockReceiver) }
         super.onDestroy()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(STATE_PENDING_WIDGET_ID, pendingWidgetId)
+        super.onSaveInstanceState(outState)
     }
 
     private fun setupInsets() {
@@ -993,5 +999,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val WIDGET_HOST_ID = 0xD071
+        private const val STATE_PENDING_WIDGET_ID = "pending_widget_id"
     }
 }

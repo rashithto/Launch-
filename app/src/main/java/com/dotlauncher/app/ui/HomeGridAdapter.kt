@@ -73,6 +73,13 @@ class HomeGridAdapter(
             tile.label.visibility = if (prefs.showHomeLabels) View.VISIBLE else View.GONE
             tile.dot.visibility = if (app.packageName in notifications) View.VISIBLE else View.GONE
             tile.icon.tag = app.key
+            (tile.icon.parent as? View)?.let { iconContainer ->
+                val size = (prefs.iconSizeDp * tile.itemView.resources.displayMetrics.density).toInt()
+                iconContainer.layoutParams = iconContainer.layoutParams.apply {
+                    width = size
+                    height = size
+                }
+            }
             tile.icon.setImageDrawable(null)
             scope.launch {
                 runCatching { IconProcessor.icon(tile.itemView.context, app, prefs) }.getOrNull()?.let {

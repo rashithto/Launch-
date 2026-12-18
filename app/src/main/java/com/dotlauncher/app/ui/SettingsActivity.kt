@@ -114,6 +114,19 @@ class SettingsActivity : AppCompatActivity() {
         content.addView(info("Adjust the space reserved for widgets on Home. Add and resize individual widgets from Home."))
         content.addView(toggle("Show Home icon labels", prefs.showHomeLabels) { prefs.showHomeLabels = it })
         content.addView(toggle("Show Drawer icon labels", prefs.showDrawerLabels) { prefs.showDrawerLabels = it })
+        content.addView(text("Icon size  ${prefs.iconSizeDp}dp", 14, false))
+        val iconSize = SeekBar(this).apply {
+            max = 36
+            progress = prefs.iconSizeDp - 40
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (fromUser) prefs.iconSizeDp = 40 + progress
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+                override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            })
+        }
+        content.addView(iconSize)
 
         section("Icons & Visuals")
         content.addView(toggle("Monochrome / Nothing icon style", prefs.monochrome) { prefs.monochrome = it })

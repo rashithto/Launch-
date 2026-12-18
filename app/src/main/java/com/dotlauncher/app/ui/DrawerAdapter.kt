@@ -38,6 +38,13 @@ class DrawerAdapter(
         val app = apps[position]
         holder.label.text = prefs.customLabel(app.key) ?: app.label
         holder.label.visibility = if (prefs.showDrawerLabels) View.VISIBLE else View.GONE
+        (holder.icon.parent as? View)?.let { iconContainer ->
+            val size = (prefs.iconSizeDp * holder.itemView.resources.displayMetrics.density).toInt()
+            iconContainer.layoutParams = iconContainer.layoutParams.apply {
+                width = size
+                height = size
+            }
+        }
         holder.icon.tag = app.key
         holder.dot.visibility = if (app.packageName in NotificationStateHolder.state.value) View.VISIBLE else View.GONE
         holder.itemView.setOnClickListener { onClick(app) }

@@ -43,6 +43,13 @@ class DockAdapter(
         val app = apps[position]
         holder.itemView.minimumHeight = 0
         holder.label.visibility = View.GONE
+        (holder.icon.parent as? View)?.let { iconContainer ->
+            val size = (prefs.iconSizeDp * holder.itemView.resources.displayMetrics.density).toInt()
+            iconContainer.layoutParams = iconContainer.layoutParams.apply {
+                width = size
+                height = size
+            }
+        }
         holder.itemView.setOnClickListener { onClick(app) }
         holder.itemView.setOnLongClickListener { onLongClick(app, holder.itemView); true }
         holder.icon.tag = app.key
