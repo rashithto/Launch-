@@ -1,0 +1,2 @@
+-keep class com.dotlauncher.app.service.** extends android.accessibilityservice.AccessibilityService { *; }
+-keep class com.dotlauncher.app.service.DotNotificationListener { *; }
