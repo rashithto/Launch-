@@ -657,7 +657,7 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener {
                     onClose()
                     try {
-                        launcherApps.startShortcut(app.packageName, shortcut.id, null, app.user, null)
+                        launcherApps.startShortcut(app.packageName, shortcut.id, null, null, app.user)
                     } catch (_: SecurityException) {
                         Toast.makeText(this@MainActivity, "Shortcut is not available", Toast.LENGTH_SHORT).show()
                     } catch (_: ActivityNotFoundException) {
