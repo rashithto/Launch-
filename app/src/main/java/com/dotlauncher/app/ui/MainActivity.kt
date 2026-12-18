@@ -32,6 +32,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog as CompatAlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -87,7 +88,8 @@ class MainActivity : AppCompatActivity() {
     private var widgetConfigPending = false
     private var currentFilter = ""
 
-    private val widgetPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    private val widgetPicker: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != RESULT_OK || pendingWidgetId < 0) {
             if (pendingWidgetId >= 0) widgetHost.deleteAppWidgetId(pendingWidgetId)
             pendingWidgetId = -1
@@ -655,7 +657,7 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener {
                     onClose()
                     try {
-                        launcherApps.startShortcut(app.packageName, shortcut.id, app.user, null, null)
+                        launcherApps.startShortcut(app.packageName, shortcut.id, null, app.user, null)
                     } catch (_: SecurityException) {
                         Toast.makeText(this@MainActivity, "Shortcut is not available", Toast.LENGTH_SHORT).show()
                     } catch (_: ActivityNotFoundException) {

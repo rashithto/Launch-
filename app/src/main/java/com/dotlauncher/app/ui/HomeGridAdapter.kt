@@ -58,8 +58,8 @@ class HomeGridAdapter(
         tile.itemView.setOnLongClickListener { onLongClick(entry, tile.itemView); true }
         if (entry.isFolder) {
             val folder = entry.folder ?: return
-            tile.folderLabel.text = folder.title
-            tile.folderLabel.visibility = if (prefs.showHomeLabels) View.VISIBLE else View.GONE
+            tile.label.text = folder.title
+            tile.label.visibility = if (prefs.showHomeLabels) View.VISIBLE else View.GONE
             FolderPreviewHelper.bind(tile.itemView.context, tile.folderIcons, folder, apps(), prefs, scope)
             tile.dot.visibility = if (folder.appKeys.any { apps()[it]?.packageName in notifications }) View.VISIBLE else View.GONE
         } else {
