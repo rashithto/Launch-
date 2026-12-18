@@ -1,10 +1,10 @@
 # DotLauncher
 
-DotLauncher is a Kotlin/XML Android home launcher targeting Android 8.0 and newer (compile/target SDK 36).
+DotLauncher is a Kotlin/XML Android home launcher targeting Android 8.0 and newer (compile SDK 37, target SDK 36).
 
 ## Build
 
-Open the repository in Android Studio with JDK 17 and Android SDK Platform 36 installed, then run the `app` debug configuration. From a terminal, run:
+Open the repository in Android Studio with JDK 17 and Android SDK Platform 37 installed, then run the `app` debug configuration. From a terminal, run:
 
 ```sh
 ./gradlew assembleDebug
