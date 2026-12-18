@@ -1,0 +1,9 @@
+<resources>
+    <color name="black">#000000</color>
+    <color name="surface">#161618</color>
+    <color name="surface_elevated">#1F1F23</color>
+    <color name="border">#26262A</color>
+    <color name="primary_text">#F2F2F2</color>
+    <color name="secondary_text">#8E8E93</color>
+    <color name="accent">#D71921</color>
+</resources>

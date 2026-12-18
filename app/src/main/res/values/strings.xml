@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">DotLauncher</string>
+    <string name="accessibility_service_label">DotLauncher gestures</string>
+    <string name="accessibility_service_description">Allows DotLauncher to open the notification shade and lock the screen when you request those gestures.</string>
+    <string name="notification_listener_label">DotLauncher notification dots</string>
+    <string name="drawer_search">Search apps</string>
+    <string name="empty_drawer">No apps found</string>
+    <string name="settings_title">Launcher Settings</string>
+    <string name="dot_font_note">Optional: add Doto-Regular.ttf as app/src/main/res/font/doto.ttf for the dot-matrix typeface.</string>
+    <string name="glance_kicker">DOT / DAILY</string>
+    <string name="home_indicator">HOME 01</string>
+    <string name="add_widget">＋    ADD A WIDGET</string>
+    <string name="search_apps">⌕    Search apps</string>
+    <string name="drawer_heading">APPLICATIONS</string>
+    <string name="drawer_subtitle">Search your installed apps</string>
+</resources>
