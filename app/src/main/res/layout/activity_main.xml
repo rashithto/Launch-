@@ -70,14 +70,29 @@
         <ScrollView
             android:id="@+id/widget_scroll"
             android:layout_width="match_parent"
-            android:layout_height="140dp"
+            android:layout_height="180dp"
             android:layout_marginTop="12dp"
             android:fillViewport="false">
             <LinearLayout
-                android:id="@+id/widget_container"
+                android:id="@+id/widget_content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/widget_add"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_pill"
+                    android:gravity="center"
+                    android:text="+  Add widget"
+                    android:textColor="@color/primary_text"
+                    android:textSize="14sp" />
+                <LinearLayout
+                    android:id="@+id/widget_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
         </ScrollView>
 
         <androidx.recyclerview.widget.RecyclerView

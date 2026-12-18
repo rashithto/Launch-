@@ -98,6 +98,20 @@ class SettingsActivity : AppCompatActivity() {
         content.addView(stepper("Home grid columns", prefs.columns, 3, 5) { prefs.columns = it })
         content.addView(stepper("Visible home rows", prefs.rows, 4, 6) { prefs.rows = it })
         content.addView(stepper("Dock slots", prefs.dockSlots, 4, 5) { prefs.dockSlots = it })
+        content.addView(text("Widget area height  ${prefs.widgetViewportHeightDp}dp", 14, false))
+        val widgetHeight = SeekBar(this).apply {
+            max = 260
+            progress = prefs.widgetViewportHeightDp - 140
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (fromUser) prefs.widgetViewportHeightDp = 140 + progress
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+                override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            })
+        }
+        content.addView(widgetHeight)
+        content.addView(info("Adjust the space reserved for widgets on Home. Add and resize individual widgets from Home."))
         content.addView(toggle("Show Home icon labels", prefs.showHomeLabels) { prefs.showHomeLabels = it })
         content.addView(toggle("Show Drawer icon labels", prefs.showDrawerLabels) { prefs.showDrawerLabels = it })
 

@@ -85,56 +85,28 @@ class MainActivity : AppCompatActivity() {
     private val folders = mutableListOf<FolderItem>()
     private var folderDialog: android.app.Dialog? = null
     private var pendingWidgetId = -1
-    private var widgetConfigPending = false
     private var currentFilter = ""
 
     private val widgetPicker: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result -> handleWidgetPicked(result) }
+    private val widgetBindRequest: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode != RESULT_OK || pendingWidgetId < 0) {
-            if (pendingWidgetId >= 0) widgetHost.deleteAppWidgetId(pendingWidgetId)
-            pendingWidgetId = -1
-            widgetConfigPending = false
-            return@registerForActivityResult
-        }
-        val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId)
-            ?: pendingWidgetId
-        if (id <= 0) {
-            widgetHost.deleteAppWidgetId(pendingWidgetId)
-            pendingWidgetId = -1
-            return@registerForActivityResult
-        }
-        pendingWidgetId = id
-        if (!widgetConfigPending) {
-            val info = widgetManager.getAppWidgetInfo(id)
-            val configure = info?.configure
-            if (configure != null) {
-                widgetConfigPending = true
-                val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
-                    .setComponent(configure)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                try {
-                    widgetPicker.launch(intent)
-                } catch (_: ActivityNotFoundException) {
-                    addWidget(id)
-                    pendingWidgetId = -1
-                    widgetConfigPending = false
-                } catch (_: SecurityException) {
-                    addWidget(id)
-                    pendingWidgetId = -1
-                    widgetConfigPending = false
-                }
-                return@registerForActivityResult
+            if (result.resultCode != RESULT_OK) {
+                discardPendingWidget("Widget permission was not granted")
+            } else {
+                completeWidgetSelection()
             }
-        } else if (result.resultCode != RESULT_OK) {
-            widgetHost.deleteAppWidgetId(id)
-            pendingWidgetId = -1
-            widgetConfigPending = false
-            return@registerForActivityResult
         }
-        addWidget(id)
-        pendingWidgetId = -1
-        widgetConfigPending = false
-    }
+    private val widgetConfiguration: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (pendingWidgetId < 0) return@registerForActivityResult
+            if (result.resultCode == RESULT_OK) {
+                addWidget(pendingWidgetId)
+                pendingWidgetId = -1
+            } else {
+                discardPendingWidget("Widget setup was cancelled")
+            }
+        }
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -420,6 +392,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupWidgets() {
         findViewById<View>(R.id.widget_scroll).setOnLongClickListener { showEmptyMenu(); true }
         findViewById<View>(R.id.home_content).setOnLongClickListener { showEmptyMenu(); true }
+        findViewById<View>(R.id.widget_add).setOnClickListener { pickWidget() }
     }
 
     private fun setupGestures() {
@@ -826,28 +799,117 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun pickWidget() {
-        pendingWidgetId = widgetHost.allocateAppWidgetId()
-        widgetConfigPending = false
-        val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_PICK)
-            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId)
-        widgetPicker.launch(intent)
+        if (pendingWidgetId >= 0) return
+        try {
+            pendingWidgetId = widgetHost.allocateAppWidgetId()
+            widgetPicker.launch(
+                Intent(AppWidgetManager.ACTION_APPWIDGET_PICK)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId)
+            )
+        } catch (_: ActivityNotFoundException) {
+            discardPendingWidget("This device does not provide a widget picker")
+        } catch (_: SecurityException) {
+            discardPendingWidget("The system denied widget access")
+        } catch (_: IllegalStateException) {
+            discardPendingWidget("Widgets are not available right now")
+        }
+    }
+
+    private fun handleWidgetPicked(result: androidx.activity.result.ActivityResult) {
+        if (pendingWidgetId < 0) return
+        if (result.resultCode != RESULT_OK) {
+            discardPendingWidget("No widget selected")
+            return
+        }
+        val selectedId = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId)
+            ?: pendingWidgetId
+        if (selectedId != pendingWidgetId) {
+            widgetHost.deleteAppWidgetId(pendingWidgetId)
+            pendingWidgetId = selectedId
+        }
+        val boundInfo = widgetManager.getAppWidgetInfo(pendingWidgetId)
+        if (boundInfo != null) {
+            completeWidgetSelection()
+            return
+        }
+        val provider = result.data?.getParcelableExtra<ComponentName>(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER)
+        if (provider == null) {
+            discardPendingWidget("The widget picker did not return a provider. Try adding it again.")
+            return
+        }
+        try {
+            if (widgetManager.bindAppWidgetIdIfAllowed(pendingWidgetId, provider)) {
+                completeWidgetSelection()
+            } else {
+                widgetBindRequest.launch(
+                    Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider)
+                )
+            }
+        } catch (_: ActivityNotFoundException) {
+            discardPendingWidget("The system could not show widget permission")
+        } catch (_: SecurityException) {
+            discardPendingWidget("The system denied this widget")
+        }
+    }
+
+    private fun completeWidgetSelection() {
+        val id = pendingWidgetId
+        if (id < 0) return
+        val info = widgetManager.getAppWidgetInfo(id)
+        if (info == null) {
+            discardPendingWidget("The widget was not bound. Allow the system widget prompt and retry.")
+            return
+        }
+        val configure = info.configure
+        if (configure == null) {
+            addWidget(id)
+            pendingWidgetId = -1
+            return
+        }
+        try {
+            widgetConfiguration.launch(
+                Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                    .setComponent(configure)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            )
+        } catch (_: ActivityNotFoundException) {
+            discardPendingWidget("The widget setup screen is unavailable")
+        } catch (_: SecurityException) {
+            discardPendingWidget("The widget setup screen was blocked")
+        }
+    }
+
+    private fun discardPendingWidget(message: String) {
+        if (pendingWidgetId >= 0) widgetHost.deleteAppWidgetId(pendingWidgetId)
+        pendingWidgetId = -1
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun addWidget(id: Int) {
         val entries = prefs.widgets()
-        entries.add(WidgetEntry(id))
+        if (entries.none { it.appWidgetId == id }) entries.add(WidgetEntry(id))
         prefs.saveWidgets(entries)
         renderWidgets()
     }
 
     private fun renderWidgets() {
+        findViewById<View>(R.id.widget_scroll).layoutParams =
+            findViewById<View>(R.id.widget_scroll).layoutParams.apply {
+                height = dp(prefs.widgetViewportHeightDp)
+            }
         val container = findViewById<LinearLayout>(R.id.widget_container)
         container.removeAllViews()
         val entries = prefs.widgets()
-        entries.forEach { entry ->
-            val info = widgetManager.getAppWidgetInfo(entry.appWidgetId) ?: return@forEach
+        entries.toList().forEach { entry ->
+            val info = widgetManager.getAppWidgetInfo(entry.appWidgetId)
+            if (info == null) {
+                widgetHost.deleteAppWidgetId(entry.appWidgetId)
+                entries.remove(entry)
+                return@forEach
+            }
             val hostView = widgetHost.createView(this, entry.appWidgetId, info)
-            hostView.setAppWidget(entry.appWidgetId, info)
             hostView.layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 (entry.heightDp * resources.displayMetrics.density).toInt()
@@ -855,6 +917,7 @@ class MainActivity : AppCompatActivity() {
             hostView.setOnLongClickListener { showWidgetActions(entry, hostView); true }
             container.addView(hostView)
         }
+        prefs.saveWidgets(entries)
     }
 
     private fun showWidgetActions(entry: WidgetEntry, anchor: View) {
