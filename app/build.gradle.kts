@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "com.dotlauncher.app"
-    compileSdk = 37
+    compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
@@ -35,7 +35,7 @@ android {
 }
 
 dependencies {
-    implementation("androidx.core:core:1.20.0")
+    implementation("androidx.core:core:1.19.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
